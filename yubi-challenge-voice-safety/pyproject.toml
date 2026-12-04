@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "yubi-challenge-voice-safety"
+version = "0.1.0"
+description = "Deterministic neuro-symbolic invariant verification for autonomous financial voice agents."
+readme = "README.md"
+requires-python = ">=3.12"
+# asyncio ships with the standard library and is deliberately not listed: the PyPI
+# "asyncio" distribution is an obsolete backport that shadows the stdlib module.
+dependencies = [
+    "pydantic==2.14.4",
+    "fastapi==0.165.1",
+    "uvicorn==0.55.0",
+    "structlog==26.1.0",
+    "cryptography==51.0.1",
+    "pyyaml==6.0.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "hypothesis==6.170.28",
+    # Transport for fastapi.testclient (Starlette 1.10 deprecates plain httpx there).
+    "httpx2==2.18.0",
+    "ruff==0.17.6",
+    "mypy==2.4.1",
+    "types-pyyaml==6.0.12.20261122",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers --strict-config"
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+# Policy and test strings intentionally contain non-ASCII text.
+ignore = ["RUF001"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+packages = ["src", "tests"]
